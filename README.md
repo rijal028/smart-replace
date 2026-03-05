@@ -159,3 +159,9 @@ Smart Replace handles deeply nested code inside classes and functions. Just make
 ## Made by
 
 Rijal Saepuloh — [github.com/rijal028](https://github.com/rijal028)
+
+## Support me
+
+If this extension helped you, consider supporting:
+
+(https://ko-fi.com/rijal028)
