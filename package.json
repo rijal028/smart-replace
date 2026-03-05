@@ -2,7 +2,7 @@
   "name": "smart-replace",
   "displayName": "Smart Replace",
   "description": "Replace Python code blocks with automatic indentation fixing",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "rijal028",
   "icon": "icon.png",
   "engines": {
