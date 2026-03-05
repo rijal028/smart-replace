@@ -14,14 +14,12 @@ function fixIndentation(oldCode, newCode, contextCode) {
     const contextLines = contextCode.split('\n');
     let baseIndent = '';
     const oldFirstLine = oldNorm.split('\n')[0].trim();
-
     for (const line of contextLines) {
         if (line.trim() === oldFirstLine) {
             baseIndent = line.match(/^(\s*)/)[1];
             break;
         }
     }
-
     const newNorm = normalizeIndent(newCode);
     return newNorm.split('\n')
         .map(l => l.trim() === '' ? '' : baseIndent + l)
@@ -29,24 +27,40 @@ function fixIndentation(oldCode, newCode, contextCode) {
 }
 
 function findCodeInDocument(document, searchCode) {
-    const docText = document.getText().replace(/\r\n/g, '\n');
-    const docLines = docText.split('\n');
-
-    const searchClean = searchCode
+    const docLines = document.getText()
         .replace(/\r\n/g, '\n')
-        .replace(/\r/g, '\n');
-    const searchNorm = normalizeIndent(searchClean).trim();
-    const searchLines = searchNorm.split('\n').map(l => l.trimEnd());
+        .split('\n');
 
-    for (let i = 0; i <= docLines.length - searchLines.length; i++) {
-        const slice = docLines.slice(i, i + searchLines.length);
-        const sliceNorm = normalizeIndent(slice.join('\n')).trim();
-        const sliceLines = sliceNorm.split('\n').map(l => l.trimEnd());
+    function stripAll(line) {
+        return line.replace(/\s/g, '');
+    }
 
-        if (JSON.stringify(sliceLines) === JSON.stringify(searchLines)) {
+    const docStripped = docLines.map(stripAll);
+    const searchStripped = searchCode
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(stripAll)
+        .filter(l => l.length > 0);
+
+    for (let i = 0; i < docLines.length; i++) {
+        if (docStripped[i] === '') continue;
+        let matched = 0;
+        let docIndex = i;
+        for (let j = 0; j < searchStripped.length; j++) {
+            while (docIndex < docLines.length && docStripped[docIndex] === '') {
+                docIndex++;
+            }
+            if (docIndex >= docLines.length) break;
+            if (docStripped[docIndex] === searchStripped[j]) {
+                matched++;
+                docIndex++;
+            } else {
+                break;
+            }
+        }
+        if (matched === searchStripped.length) {
             const startPos = new vscode.Position(i, 0);
-            const endLine = i + searchLines.length - 1;
-            const endPos = new vscode.Position(endLine, docLines[endLine].length);
+            const endPos = new vscode.Position(docIndex - 1, docLines[docIndex - 1].length);
             return new vscode.Range(startPos, endPos);
         }
     }
@@ -87,7 +101,6 @@ function getWebviewContent() {
     transition: border-color 0.2s;
   }
   textarea:focus { border-color: #0078d4; }
-  .row { display: flex; gap: 8px; }
   button {
     flex: 1;
     background: #0078d4;
@@ -167,7 +180,6 @@ function getWebviewContent() {
   window.addEventListener('message', e => {
     const status = document.getElementById('status');
     const d = e.data;
-
     if (d.command === 'located') {
       if (d.success) {
         status.className = '';
@@ -177,7 +189,6 @@ function getWebviewContent() {
         status.textContent = '❌ ' + d.message;
       }
     }
-
     if (d.command === 'replaced') {
       if (d.success) {
         status.className = '';
@@ -245,7 +256,6 @@ async function smartReplace(context) {
                 });
                 return;
             }
-            // Highlight dan scroll ke lokasi
             ed.selection = new vscode.Selection(range.start, range.end);
             ed.revealRange(range, vscode.TextEditorRevealType.InCenter);
             vscode.window.showTextDocument(ed.document, ed.viewColumn);
